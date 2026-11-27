@@ -8,6 +8,17 @@ Ling treats AI counseling as a studio people can return to, not a disposable que
 
 [Website](https://ling.xiaoqunpsy.cn/) · [Releases](../../releases) · [Product brief](./docs/brief.md) · [Architecture](./docs/architecture.md)
 
+> [!NOTE]
+> **About the Open-Source Desktop Edition (v1) & Official Mobile Edition**
+>
+> This repository (`Open-Ling`) is the **v1 open-source desktop community edition** of Ling, preserving our local-first privacy architecture, desktop studio experience, and open counselor extension protocol for learning, self-hosting, and custom extensions.
+>
+> To better support everyday mobile use and sustain ongoing psychological research, supervision design, and safety engineering, our team has rebuilt and launched the **official Ling Mobile Edition (WeChat Mini Program / Commercial Edition)** with a redesigned mobile experience and newly developed, continuously updated counselor systems.
+>
+> - **Get the latest official Mobile Edition**: Visit [ling.xiaoqunpsy.cn](https://ling.xiaoqunpsy.cn/)
+> - **Repository status**: This repository is now in maintenance mode. Commercial features and new counselor updates will not be synced here, while existing open-source code remains under Apache-2.0.
+
+
 ## From the interface to continuity of care
 
 Ling is a complete Electron desktop application. The waiting room introduces counselors, supports booking and informed consent, and provides navigation through the studio. Chengling, Zhouzhou, and Lin Leshui each have a dedicated room, theoretical orientation, focus of attention, and conversational voice. Stories, resources, session history, counselor letters, and the lakeside garden provide spaces for reading, reflection, and transition outside a formal session.
