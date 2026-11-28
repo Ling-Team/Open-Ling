@@ -9,8 +9,25 @@ import type { LlmProvider } from "../../providers/llmProvider.js";
 import {
   getCounselorCorePrompt,
   getCounselorVoicePrompt,
+  getPolicyPrompt,
   getTaskPrompt
 } from "../../prompts/counselorPromptRegistry.js";
+
+// Letters are user-facing: they carry the ethics policy and a letter-specific safety clause (review B1).
+const LETTER_SAFETY_CLAUSE: Record<string, string> = {
+  "zh-CN": [
+    "## 来信安全条款",
+    "- 来信不作诊断，不给治疗或用药建议。",
+    "- 若会谈中出现过自伤、自杀或他人安全风险的线索，来信不得淡化或略过；用温和、清楚的话提醒来访者：如有马上受伤的危险，请联系身边可信赖的人和当地紧急服务（中国大陆可拨打 110 或 120），需要心理援助可拨打 12356。",
+    "- 不承诺持续陪伴、监护或主动回访。"
+  ].join("\n"),
+  "en-US": [
+    "## Letter safety clause",
+    "- Do not diagnose or give treatment or medication advice.",
+    "- If the session contained signs of self-harm, suicide or risk to others, do not minimize or omit them; gently and clearly remind the client to contact trusted people nearby and local emergency services if anyone may be in immediate danger.",
+    "- Do not promise ongoing monitoring, supervision or follow-up."
+  ].join("\n")
+};
 
 export interface SessionLetterOutput {
   letterMd: string;
@@ -45,7 +62,13 @@ export function buildSessionLetterMessages(input: BuildSessionLetterMessagesInpu
       id: "system-session-letter-task",
       sessionId: "session-letter",
       role: "system",
-      content: [counselorCorePrompt, getTaskPrompt("session-letter", locale), counselorVoicePrompt]
+      content: [
+        counselorCorePrompt,
+        getPolicyPrompt("counseling-ethics", locale),
+        LETTER_SAFETY_CLAUSE[locale] ?? LETTER_SAFETY_CLAUSE["zh-CN"],
+        getTaskPrompt("session-letter", locale),
+        counselorVoicePrompt
+      ]
         .filter(Boolean)
         .join("\n\n"),
       createdAt,

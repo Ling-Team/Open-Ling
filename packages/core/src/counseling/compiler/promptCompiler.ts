@@ -9,12 +9,24 @@ export function compilerIdOf(snapshot?: CounselingPromptSnapshot) {
   return "chat-system" as const;
 }
 
-export function applyReasonerUserPrefix(messages: SessionMessage[], snapshot?: CounselingPromptSnapshot): SessionMessage[] {
+export interface ReasonerPrefixPolicies {
+  /** Live counseling-ethics policy text (not frozen in the snapshot). */
+  ethics?: string;
+  /** Live realtime-safety policy text, including counselor-package additions. */
+  safety?: string;
+}
+
+export function applyReasonerUserPrefix(
+  messages: SessionMessage[],
+  snapshot?: CounselingPromptSnapshot,
+  policies: ReasonerPrefixPolicies = {}
+): SessionMessage[] {
   if (compilerIdOf(snapshot) !== "reasoner-user-prefix") return messages;
   if (!snapshot || snapshot.version < 2) return messages;
   const scene = "counselingTaskPrompt" in snapshot ? snapshot.counselingTaskPrompt : "";
   const values = "sharedCounselingValuesPrompt" in snapshot ? snapshot.sharedCounselingValuesPrompt : "";
-  const prefix = [REASONER_PREFIX, values, scene].filter(Boolean).join("\n\n");
+  // Safety and ethics come first so that reasoning models that de-emphasize system messages still receive them (review B1).
+  const prefix = [REASONER_PREFIX, policies.safety, policies.ethics, values, scene].filter(Boolean).join("\n\n");
   const lastUser = [...messages].reverse().findIndex((message) => message.role === "user");
   if (lastUser < 0) return messages;
   const index = messages.length - 1 - lastUser;

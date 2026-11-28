@@ -81,7 +81,11 @@ export function buildCounselingMessages(input: BuildCounselingMessagesInput): Se
   });
 
   if (compilerId === "reasoner-user-prefix") {
-    counselorSystemPrompt = identityOnlySystemPrompt(input.promptSnapshot, counselorSystemPrompt);
+    // Keep the live ethics and realtime-safety policies in every compiler mode (review B1).
+    const identityOnly = identityOnlySystemPrompt(input.promptSnapshot, counselorSystemPrompt);
+    counselorSystemPrompt = identityOnly === counselorSystemPrompt
+      ? counselorSystemPrompt
+      : [identityOnly, counselingEthicsPrompt, realtimeSafetyPrompt].filter(Boolean).join("\n\n");
   } else if (splitParts) {
     counselorSystemPrompt = [
       splitParts.core,
@@ -185,7 +189,10 @@ export function buildCounselingMessages(input: BuildCounselingMessagesInput): Se
       status
     }))
   ];
-  return applyReasonerUserPrefix(assembled, input.promptSnapshot);
+  return applyReasonerUserPrefix(assembled, input.promptSnapshot, {
+    ethics: counselingEthicsPrompt,
+    safety: realtimeSafetyPrompt
+  });
 }
 
 function getRuntimeCounselorVoicePrompt({
